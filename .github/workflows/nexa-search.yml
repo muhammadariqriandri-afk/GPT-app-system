@@ -1,0 +1,71 @@
+name: Nexa Search Build
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "web-search/**"
+      - ".github/workflows/nexa-search.yml"
+    tags:
+      - "nexa-v*"
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "web-search/**"
+      - ".github/workflows/nexa-search.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+      - name: Build Android debug APK
+        run: gradle -p web-search --no-daemon :composeApp:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexa-search-android-debug
+          path: web-search/composeApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Publish Android APK
+        if: startsWith(github.ref, 'refs/tags/nexa-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Nexa Search ${{ github.ref_name }} — Latest
+          prerelease: false
+          make_latest: true
+          files: web-search/composeApp/build/outputs/apk/debug/*.apk
+
+  desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Linux desktop package
+        run: gradle -p web-search --no-daemon :composeApp:packageDistributionForCurrentOS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexa-search-desktop-linux
+          path: web-search/composeApp/build/compose/binaries/main/deb/*.deb
+          if-no-files-found: error
+      - name: Publish Linux desktop package
+        if: startsWith(github.ref, 'refs/tags/nexa-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Nexa Search ${{ github.ref_name }} — Latest
+          prerelease: false
+          make_latest: true
+          files: web-search/composeApp/build/compose/binaries/main/deb/*.deb
