@@ -48,7 +48,7 @@ android {
 
 compose.desktop {
     application {
-        mainClass = "app.nexa.search.MainKt"
+        mainClass = "app.nexa.search.DesktopMainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi, TargetFormat.Dmg)
             packageName = "Nexa Search"
