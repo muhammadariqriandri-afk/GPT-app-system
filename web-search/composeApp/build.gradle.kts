@@ -52,7 +52,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi, TargetFormat.Dmg)
             packageName = "Nexa Search"
-            packageVersion = "0.1.0"
+            packageVersion = "1.0.0"
             description = "Lightweight cross-platform web search"
         }
     }
