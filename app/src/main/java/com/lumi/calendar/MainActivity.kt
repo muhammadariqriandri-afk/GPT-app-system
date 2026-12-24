@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
 private fun LumiCalendarApp() {
     val context = LocalContext.current
     val locale = Locale.getDefault()
+    val isIndonesian = locale.language.equals("id", ignoreCase = true)
     var darkMode by remember { mutableStateOf(false) }
     var visibleMonth by remember { mutableStateOf(YearMonth.now()) }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
@@ -80,10 +81,10 @@ private fun LumiCalendarApp() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Lumi", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("Calendar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (isIndonesian) "Kalender" else "Calendar", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { darkMode = !darkMode }) {
-                        Icon(if (darkMode) Icons.Default.LightMode else Icons.Default.DarkMode, contentDescription = "Toggle theme")
+                        Icon(if (darkMode) Icons.Default.LightMode else Icons.Default.DarkMode, contentDescription = if (isIndonesian) "Ganti tema" else "Toggle theme")
                     }
                 }
 
@@ -103,10 +104,10 @@ private fun LumiCalendarApp() {
                                 Text(visibleMonth.year.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             IconButton(onClick = { visibleMonth = visibleMonth.minusMonths(1) }) {
-                                Icon(Icons.Default.ChevronLeft, contentDescription = "Previous month")
+                                Icon(Icons.Default.ChevronLeft, contentDescription = if (isIndonesian) "Bulan sebelumnya" else "Previous month")
                             }
                             IconButton(onClick = { visibleMonth = visibleMonth.plusMonths(1) }) {
-                                Icon(Icons.Default.ChevronRight, contentDescription = "Next month")
+                                Icon(Icons.Default.ChevronRight, contentDescription = if (isIndonesian) "Bulan berikutnya" else "Next month")
                             }
                         }
                         Spacer(Modifier.height(16.dp))
@@ -177,7 +178,7 @@ private fun LumiCalendarApp() {
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     FilledTonalButton(onClick = { selectedDate = LocalDate.now(); visibleMonth = YearMonth.now() }) {
-                        Text("Today")
+                        Text(if (isIndonesian) "Hari ini" else "Today")
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -193,8 +194,8 @@ private fun LumiCalendarApp() {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("☀️", style = MaterialTheme.typography.displaySmall)
                                 Spacer(Modifier.height(8.dp))
-                                Text("No events yet", fontWeight = FontWeight.SemiBold)
-                                Text("Your day is clear. Add something to remember.",
+                                Text(if (isIndonesian) "Belum ada acara" else "No events yet", fontWeight = FontWeight.SemiBold)
+                                Text(if (isIndonesian) "Hari kamu masih kosong. Tambahkan sesuatu untuk diingat." else "Your day is clear. Add something to remember.",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.bodySmall,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -218,7 +219,7 @@ private fun LumiCalendarApp() {
                                         events = updated
                                         saveEvents(context, updated)
                                     }) {
-                                        Icon(Icons.Default.Delete, contentDescription = "Delete event")
+                                        Icon(Icons.Default.Delete, contentDescription = if (isIndonesian) "Hapus acara" else "Delete event")
                                     }
                                 }
                             }
@@ -234,7 +235,7 @@ private fun LumiCalendarApp() {
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Add event")
+                    Text(if (isIndonesian) "Tambah acara" else "Add event")
                 }
             }
         }
@@ -243,12 +244,12 @@ private fun LumiCalendarApp() {
             var title by remember { mutableStateOf("") }
             AlertDialog(
                 onDismissRequest = { showAddDialog = false },
-                title = { Text("New event") },
+                title = { Text(if (isIndonesian) "Acara baru" else "New event") },
                 text = {
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("Event name") },
+                        label = { Text(if (isIndonesian) "Nama acara" else "Event name") },
                         singleLine = true
                     )
                 },
@@ -262,9 +263,9 @@ private fun LumiCalendarApp() {
                             saveEvents(context, updated)
                         }
                         showAddDialog = false
-                    }) { Text("Save") }
+                    }) { Text(if (isIndonesian) "Simpan" else "Save") }
                 },
-                dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text("Cancel") } }
+                dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text(if (isIndonesian) "Batal" else "Cancel") } }
             )
         }
     }
