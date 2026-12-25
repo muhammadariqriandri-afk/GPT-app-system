@@ -1,22 +1,28 @@
 # GeoLite Maps
 
-GeoLite Maps is a separate Android application module in the GPT-app-system repository. It uses Kotlin, Jetpack Compose, Material 3 and osmdroid/OpenStreetMap tiles.
+GeoLite Maps is a standalone Android application module in the GPT-app-system repository. It is built with Kotlin, Jetpack Compose, Material 3, and osmdroid/OpenStreetMap.
 
 ## Build
-Run `gradle :maps:assembleDebug` with JDK 17 and Android SDK 35. The APK is at `maps/build/outputs/apk/debug/maps-debug.apk`.
+
+Run `gradle :maps:assembleDebug` with JDK 17 and Android SDK 35. The debug APK is generated at `maps/build/outputs/apk/debug/maps-debug.apk`.
 
 ## Current features
-- Online OpenStreetMap raster map with pinch zoom and pan.
-- Light/dark application theme.
+
+- Online OpenStreetMap raster map with pinch-to-zoom and pan.
+- Online place, address, and city search using the OpenStreetMap Nominatim geocoding service.
+- Search result selection recenters and zooms the map to the selected location.
+- Light and dark application themes.
 - Runtime coarse/fine location permission request and GPS location overlay.
-- Indonesian and English app-name resources.
+- English user-facing application text and descriptions.
 - Launcher vector icon.
-- Bluetooth scan/connect permissions declared; permission request is initiated from Nearby.
 
 ## Planned / not yet implemented
-- Offline region downloader and local tile archive reader.
-- Place search/geocoding and routing.
-- BLE scanning UI and nearby-user sharing (must be opt-in).
-- GPX, KML, GeoJSON and MBTiles import/export.
 
-OpenStreetMap attribution must be visible in the production map UI. Respect tile provider usage policies; do not bulk-download public OSM tiles. Use a provider that explicitly supports offline packs or self-hosted tiles.
+- Offline region downloads and local tile archive support.
+- Turn-by-turn routing and route planning.
+- Bluetooth Low Energy discovery and nearby-user sharing (opt-in only).
+- GPX, KML, GeoJSON, and MBTiles import/export.
+
+## Network and attribution
+
+Location search requires an internet connection. Search requests are sent to OpenStreetMap's Nominatim service with a descriptive application User-Agent. Follow the Nominatim usage policy and service limits; use a dedicated geocoding provider for high-volume production traffic. OpenStreetMap data attribution must remain visible in the map UI and follow the tile provider's usage policy. Do not bulk-download public OSM tiles; use a provider that explicitly supports offline packages or self-hosted tiles.
