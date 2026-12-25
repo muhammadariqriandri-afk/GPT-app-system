@@ -8,3 +8,4 @@ dependencyResolutionManagement {
 rootProject.name = "LumiCalendar"
 include(":app")
 include(":maps")
+include(":browser")

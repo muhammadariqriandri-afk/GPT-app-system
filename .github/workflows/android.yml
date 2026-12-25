@@ -35,7 +35,7 @@ jobs:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
       - name: Build debug APKs
-        run: gradle --no-daemon :app:assembleDebug :maps:assembleDebug
+        run: gradle --no-daemon :app:assembleDebug :maps:assembleDebug :browser:assembleDebug
 
       - name: Upload Lumi Calendar APK
         uses: actions/upload-artifact@v4
@@ -53,6 +53,14 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Upload Orbit Browser APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbit-browser-debug-apk
+          path: browser/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Publish APKs to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
@@ -61,8 +69,11 @@ jobs:
           files: |
             app/build/outputs/apk/debug/app-debug.apk
             maps/build/outputs/apk/debug/maps-debug.apk
+            browser/build/outputs/apk/debug/browser-debug.apk
           body: |
             Automated Android debug builds.
             - Lumi Calendar APK
             - GeoLite Maps APK
-            These are debug builds for testing, not Play Store-signed releases.
+            - Orbit Browser APK
+
+            These are debug builds for testing, not Play Store-signed production releases.
