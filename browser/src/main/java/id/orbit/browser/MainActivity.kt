@@ -201,7 +201,7 @@ private fun OrbitBrowserApp() {
                                     activeId = tab.id
                                     address = tab.url
                                     webView = null
-                                }.padding(start = 12.dp, end = 5.dp, vertical = 8.dp),
+                                }.padding(start = 12.dp, top = 8.dp, end = 5.dp, bottom = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(tab.title.ifBlank { "New tab" }.take(14), color = foreground, fontSize = 12.sp, maxLines = 1)
