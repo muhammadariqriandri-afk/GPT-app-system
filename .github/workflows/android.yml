@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    name: Build Lumi Calendar APK
+    name: Build Android APKs
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -34,10 +34,10 @@ jobs:
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
-      - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
+      - name: Build debug APKs
+        run: gradle --no-daemon :app:assembleDebug :maps:assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload Lumi Calendar APK
         uses: actions/upload-artifact@v4
         with:
           name: lumi-calendar-debug-apk
@@ -45,16 +45,24 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish APK to GitHub Release
+      - name: Upload GeoLite Maps APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: geolite-maps-debug-apk
+          path: maps/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish APKs to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          name: Lumi Calendar ${{ github.ref_name }} — Debug APK
           prerelease: false
-          make_latest: true
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: |
+            app/build/outputs/apk/debug/app-debug.apk
+            maps/build/outputs/apk/debug/maps-debug.apk
           body: |
-            Debug APK built automatically by GitHub Actions.
-
-            Install on Android 8.0 (API 26) or newer.
-            This is a debug build, not a signed production release.
+            Automated Android debug builds.
+            - Lumi Calendar APK
+            - GeoLite Maps APK
+            These are debug builds for testing, not Play Store-signed releases.
