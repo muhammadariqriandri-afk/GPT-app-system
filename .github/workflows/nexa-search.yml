@@ -1,15 +1,15 @@
-name: Nexa Search Build
+name: Nexa Search Android Build
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
     paths:
       - "web-search/**"
       - ".github/workflows/nexa-search.yml"
     tags:
       - "nexa-v*"
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
     paths:
       - "web-search/**"
       - ".github/workflows/nexa-search.yml"
@@ -35,11 +35,13 @@ jobs:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
       - name: Build Android debug APK
         run: gradle -p web-search --no-daemon :composeApp:assembleDebug
-      - uses: actions/upload-artifact@v4
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
         with:
           name: nexa-search-android-debug
           path: web-search/composeApp/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          retention-days: 14
       - name: Publish Android APK
         if: startsWith(github.ref, 'refs/tags/nexa-v')
         uses: softprops/action-gh-release@v2
@@ -48,7 +50,6 @@ jobs:
           prerelease: false
           make_latest: true
           files: web-search/composeApp/build/outputs/apk/debug/*.apk
-
   desktop:
     runs-on: ubuntu-latest
     steps:
