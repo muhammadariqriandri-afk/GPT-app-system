@@ -241,6 +241,9 @@ private fun ConversationScreen(
             }
             Text("Demo preview · Messages are not synced from your SMS inbox yet.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (chat.name.startsWith("+") || chat.name == "New message") {
+            OutlinedTextField(phone, onPhoneChange, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), label = { Text("Recipient number") }, singleLine = true)
+        }
         Row(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = {}) { Icon(Icons.Default.Add, "Attach") }
             OutlinedTextField(value = message, onValueChange = onMessageChange, modifier = Modifier.weight(1f),
