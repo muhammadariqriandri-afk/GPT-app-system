@@ -59,9 +59,11 @@ private fun NovaApp() {
     var query by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
-    var showComposer by remember { mutableStateOf(false) }
     val smsPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) Toast.makeText(context, "SMS permission is required to send a text.", Toast.LENGTH_LONG).show()
+    }
+    val receivePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        Toast.makeText(context, if (granted) "Incoming SMS alerts enabled." else "SMS receive permission was not granted.", Toast.LENGTH_LONG).show()
     }
     val colors = if (dark) darkColorScheme(primary = Color(0xFFCEB8FF), secondary = Color(0xFF80CBC4))
         else lightColorScheme(primary = Color(0xFF6750A4), secondary = Color(0xFF00897B))
@@ -83,7 +85,7 @@ private fun NovaApp() {
                         actions = {
                             IconButton(onClick = { dark = !dark }) { Icon(if (dark) Icons.Default.LightMode else Icons.Default.DarkMode, "Toggle dark theme") }
                             IconButton(onClick = { gradient = !gradient }) { Icon(Icons.Default.Palette, "Toggle gradient theme") }
-                            IconButton(onClick = { showComposer = true }) { Icon(Icons.Default.Edit, "New message") }
+                            IconButton(onClick = { selectedTab = 0; selectedChat = Chat("New message", "", "Now", 0, Color(0xFF6750A4)); phone = ""; message = "" }) { Icon(Icons.Default.Edit, "New message") }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
                     )
@@ -173,6 +175,14 @@ private fun NovaApp() {
                             leadingContent = { Icon(Icons.Default.DarkMode, null) }, trailingContent = { Switch(dark, { dark = it }) })
                         ListItem(headlineContent = { Text("Gradient theme") }, supportingContent = { Text("Colorful modern background") },
                             leadingContent = { Icon(Icons.Default.Palette, null) }, trailingContent = { Switch(gradient, { gradient = it }) })
+                        ListItem(headlineContent = { Text("Incoming SMS alerts") }, supportingContent = { Text("Allow the app to detect incoming SMS messages") },
+                            leadingContent = { Icon(Icons.Default.MarkEmailUnread, null) }, trailingContent = {
+                                TextButton(onClick = {
+                                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED) {
+                                        Toast.makeText(context, "Incoming SMS permission is already enabled.", Toast.LENGTH_SHORT).show()
+                                    } else receivePermission.launch(Manifest.permission.RECEIVE_SMS)
+                                }) { Text("Enable") }
+                            })
                         ListItem(headlineContent = { Text("Camera attachments") }, supportingContent = { Text("Open the system camera when adding a photo") },
                             leadingContent = { Icon(Icons.Default.CameraAlt, null) }, trailingContent = {
                                 IconButton(onClick = { context.startActivity(Intent("android.media.action.IMAGE_CAPTURE")) }) { Icon(Icons.Default.OpenInNew, null) }
@@ -188,6 +198,7 @@ private fun NovaApp() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChatRow(chat: Chat, onClick: () -> Unit) {
     ListItem(
@@ -206,6 +217,7 @@ private fun ChatRow(chat: Chat, onClick: () -> Unit) {
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ConversationScreen(
     chat: Chat, phone: String, onPhoneChange: (String) -> Unit, message: String, onMessageChange: (String) -> Unit,
@@ -228,9 +240,6 @@ private fun ConversationScreen(
                 Text("Hi! This is your new conversation. Messages sent through this screen use your SIM card.", Modifier.padding(14.dp))
             }
             Text("Demo preview · Messages are not synced from your SMS inbox yet.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (chat.name.startsWith("+")) {
-            OutlinedTextField(phone, onPhoneChange, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), label = { Text("Recipient number") }, singleLine = true)
         }
         Row(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = {}) { Icon(Icons.Default.Add, "Attach") }
