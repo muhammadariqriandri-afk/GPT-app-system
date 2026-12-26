@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -48,10 +48,30 @@ jobs:
       - name: Build debug APK
         run: gradle --no-daemon :messages:assembleDebug
 
-      - name: Upload Nova Messages APK
+      - name: Upload Nova Messages APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: nova-messages-debug-apk
           path: messages/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish debug APK to GitHub Release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nova-messages-v0.1.0
+          name: Nova Messages v0.1.0 (Debug)
+          target_commitish: ${{ github.sha }}
+          body: |
+            Nova Messages Android debug build.
+
+            - Package: id.nova.messages
+            - Version: 0.1.0
+            - Build type: Debug (not production-signed)
+            - Minimum Android: 7.0 (API 24)
+
+            This is an early preview. SMS sending requires runtime permission. Internet chat, MMS/RCS, and VoIP are not implemented in this build.
+          files: messages/build/outputs/apk/debug/*.apk
+          fail_on_unmatched_files: true
+          make_latest: false
