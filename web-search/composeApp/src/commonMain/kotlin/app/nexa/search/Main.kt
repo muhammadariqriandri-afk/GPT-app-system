@@ -27,6 +27,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLParameter
+import io.ktor.http.decodeURLQueryComponent
 import io.ktor.client.request.header
 import kotlinx.coroutines.launch
 
@@ -434,7 +435,7 @@ private fun parseResults(html: String): List<SearchResult> {
         val url = runCatching {
             if (rawUrl.contains("uddg=")) {
                 val encoded = rawUrl.substringAfter("uddg=").substringBefore("&")
-                java.net.URLDecoder.decode(encoded, "UTF-8")
+                encoded.decodeURLQueryComponent()
             } else rawUrl
         }.getOrDefault(rawUrl)
         if (!url.startsWith("http")) return@mapIndexedNotNull null
@@ -442,7 +443,7 @@ private fun parseResults(html: String): List<SearchResult> {
         if (title.isBlank()) return@mapIndexedNotNull null
         val end = if (index + 1 < matches.size) matches[index + 1].range.first else html.length
         val block = html.substring(match.range.last + 1, end.coerceAtLeast(match.range.last + 1)).take(5000)
-        val snippetMatch = Regex("""class="result__snippet"[^>]*>(.*?)</(?:a|td|div)""", RegexOption.IGNORE_CASE or RegexOption.DOT_MATCHES_ALL).find(block)
+        val snippetMatch = Regex("""class="result__snippet"[^>]*>(.*?)</(?:a|td|div)""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)).find(block)
         SearchResult(title, url, snippetMatch?.groupValues?.get(1)?.let(::cleanHtml).orEmpty())
     }.take(25)
 }
