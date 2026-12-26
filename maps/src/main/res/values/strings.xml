@@ -1,1 +1,1 @@
-<resources><string name="app_name">GeoLite Maps</string></resources>
+<resources><string name="app_name">GeoLite Maps</string><string name="map">Map</string><string name="offline">Offline</string><string name="nearby">Nearby</string><string name="location">Location</string></resources>

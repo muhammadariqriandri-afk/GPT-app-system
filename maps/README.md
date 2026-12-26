@@ -1,28 +1,34 @@
-# GeoLite Maps
+# GeoLite Maps for Android
 
-GeoLite Maps is a standalone Android application module in the GPT-app-system repository. It is built with Kotlin, Jetpack Compose, Material 3, and osmdroid/OpenStreetMap.
+A lightweight Kotlin and Jetpack Compose mapping application built with OpenStreetMap tiles through osmdroid.
 
-## Build
+## Build the debug APK
 
-Run `gradle :maps:assembleDebug` with JDK 17 and Android SDK 35. The debug APK is generated at `maps/build/outputs/apk/debug/maps-debug.apk`.
+This project is part of the multi-module `GPT-app-system` repository. Build GeoLite Maps with:
 
-## Current features
+```bash
+gradle :maps:assembleDebug
+```
 
-- Online OpenStreetMap raster map with pinch-to-zoom and pan.
-- Online place, address, and city search using the OpenStreetMap Nominatim geocoding service.
-- Search result selection recenters and zooms the map to the selected location.
-- Light and dark application themes.
-- Runtime coarse/fine location permission request and GPS location overlay.
-- English user-facing application text and descriptions.
-- Launcher vector icon.
+The APK is generated at `maps/build/outputs/apk/debug/maps-debug.apk` (the exact filename may include the module variant). The GitHub Actions workflow `.github/workflows/geolite-maps-android.yml` builds and uploads the debug APK as the `GeoLiteMaps-debug-apk` artifact.
 
-## Planned / not yet implemented
+## Project foundation
 
-- Offline region downloads and local tile archive support.
-- Turn-by-turn routing and route planning.
-- Bluetooth Low Energy discovery and nearby-user sharing (opt-in only).
-- GPX, KML, GeoJSON, and MBTiles import/export.
+- OpenStreetMap raster tiles through osmdroid.
+- Jetpack Compose Material 3 interface with light and dark theme toggle.
+- Runtime coarse and fine location permission requests.
+- Android 12+ Bluetooth scan and connect permission declarations and requests.
+- English and Indonesian Android string resources.
+- Minimum Android SDK 24, target SDK 35, Java 17.
 
-## Network and attribution
+## Implementation notes
 
-Location search requires an internet connection. Search requests are sent to OpenStreetMap's Nominatim service with a descriptive application User-Agent. Follow the Nominatim usage policy and service limits; use a dedicated geocoding provider for high-volume production traffic. OpenStreetMap data attribution must remain visible in the map UI and follow the tile provider's usage policy. Do not bulk-download public OSM tiles; use a provider that explicitly supports offline packages or self-hosted tiles.
+- Location permissions are requested at runtime; a production location layer should check grant results and use the fused location provider before displaying the user's position.
+- BLE scanning and device lists are not implemented. Do not scan without explicit user action.
+- Offline mode is currently a UI foundation, not a completed map downloader or archive reader. Add an archive-backed tile provider and explicit region download manager before advertising offline coverage.
+- GPX, KML, GeoJSON and MBTiles import/export are planned, not implemented.
+- Search currently provides the UI only; connect a geocoding provider with rate limits and attribution.
+
+## Privacy and attribution
+
+OpenStreetMap data © OpenStreetMap contributors. Provide visible attribution in the map UI before release. Request only permissions needed for user-invoked features; nearby people and device visibility must be opt-in.
